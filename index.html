@@ -219,8 +219,9 @@ h1{font-size:clamp(2rem,4vw,3rem)}h1 em{font-weight:400;color:var(--orange)}h2{f
 label{display:block;font-weight:bold;font-size:.9rem}.field{position:relative;margin:.48rem 0 .85rem}.field button{position:absolute;right:4px;top:3px;bottom:3px;width:3rem;color:var(--pine)}
 input,select,textarea{border:1px solid #c9d2c8;background:white;border-radius:.9rem;width:100%;min-height:3rem;padding:.72rem .95rem;font-size:1rem;min-width:0;font-weight:400}
 input::placeholder{color:#65776b;opacity:1}.field input{padding-right:3rem}
-#gateform .btn{width:100%;min-height:3.26rem;font-size:1rem;border-radius:.9rem}
-#msg{color:#9a301f;font-size:.88rem}#msg:not(:empty){margin-top:.55rem}
+.gate-note{display:flex;align-items:flex-start;gap:.8rem;border-radius:1rem;background:#e6efdc;padding:1.15rem 1.25rem;font-size:.95rem}
+.gate-note i{color:var(--pine);flex:none}.gate-note p{font-size:.92rem;margin-top:.35rem;color:#315643}
+#gate.entering .cover{visibility:hidden}
 .trust{justify-content:flex-start;font-weight:400;font-size:.83rem}
 .skip{position:absolute;top:-200px;left:1rem;z-index:5}.skip:focus{top:1rem;background:#fff;padding:.7rem}
 header{background:#fffefbf7;position:sticky;top:0;z-index:3;border-bottom:1px solid var(--line);backdrop-filter:blur(16px)}
@@ -293,13 +294,8 @@ nav{overscroll-behavior-x:contain}
 <div class="brand"><span class="bloom"></span>Мастерская</div>
 <div><div class="over">Личная тетрадь</div><h1>Добро <em>пожаловать!</em></h1>
 <p>Здесь собраны идеи, расчёты и решения по каждому товару.</p></div>
-<form id="gateform">
-<label for="code">Код доступа</label>
-<div class="field"><input id="code" type="password" placeholder="Вставьте код" autocomplete="current-password" maxlength="96" required spellcheck="false" autocapitalize="off"><button type="button" id="eye" aria-label="Показать код"></button></div>
-<button class="btn primary" id="go">Открыть тетрадь <i data-icon="right"></i></button>
-<div role="status" id="msg"></div>
-</form>
-<small class="trust"><i data-icon="lock"></i>Вход без регистрации и аккаунта Google</small>
+<div class="gate-note" role="status"><i data-icon="share"></i><div><b id="gateTitle">Личная ссылка</b><p id="msg">Откройте полную ссылку, которую вам прислали. Тетрадь откроется автоматически.</p></div></div>
+<small class="trust"><i data-icon="lock"></i>Без регистрации и аккаунта Google</small>
 <noscript>Для открытия тетради включите JavaScript в браузере.</noscript>
 </div></div></section>
 <div id="inside" hidden><a href="#main" class="skip">К содержанию</a><header id="head"></header><main id="main" tabindex="-1"></main><footer></footer></div>
@@ -311,9 +307,7 @@ const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll
 const paths={right:'M5 12h14m-6-6 6 6-6 6',back:'M19 12H5m6-6-6 6 6 6',chev:'M9 5l7 7-7 7',lock:'M6 10h12a2 2 0 012 2v8H4v-8a2 2 0 012-2zm1 0V7a5 5 0 0110 0v3m-5 4v2',eye:'M2 12Q12 -3 22 12 12 27 2 12M15 12a3 3 0 11-6 0 3 3 0 116 0',hide:'M3 3l18 18M2 12q4-6 8-7m4 .2q5 1 8 6.8-1 2-3 4m-3 2q-7 4-14-6',plus:'M12 5v14M5 12h14',search:'M18 10a8 8 0 11-16 0 8 8 0 1116 0zm-2 6 6 6',down:'M12 4v13m-5-5 5 5 5-5M4 20h16',book:'M12 6Q7 3 2 5v15q5-2 10 0 5-2 10 0V5q-5-2-10 1v14',check:'M4 12l5 5L20 6',close:'M5 5l14 14m0-14L5 19',share:'M10 14 14 10M8 11 5 14a4 4 0 006 6l3-3M16 13l3-3a4 4 0 00-6-6l-3 3',leaf:'M3 21 15 9M6 18C-2 2 14 8 21 3 19 14 21 21 6 18',list:'M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1',time:'M21 12a9 9 0 11-18 0 9 9 0 1118 0M12 6v6l4 2',case:'M3 7h18v13H3zm5 0V4h8v3M3 12q9 5 18 0M12 12v4',file:'M5 3h10l4 4v14H5zM9 11h6m-6 5h6',calendar:'M3 5h18v16H3zM7 3v5m10-5v5M3 10h18',edit:'M4 16 17 3l4 4-13 13-5 1zM14 6l4 4',print:'M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6z'};
 const ic=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`;
 const blossom=`<svg aria-hidden="true" viewBox="0 0 52 52">${Array.from({length:10},(_,i)=>`<ellipse fill="${i%2?'#ee8a3d':'#d86130'}" cx="26" cy="12.5" rx="6.3" ry="11.5" transform="rotate(${i*36} 26 26)"/>`).join('')}<circle cx="26" cy="26" r="9" fill="#ffd465"/><circle cx="26" cy="26" r="4.3" fill="#582f1c"/></svg>`;
-$('.bloom').innerHTML=blossom;$$('[data-icon]').forEach(x=>x.innerHTML=ic(x.dataset.icon));$('#eye').innerHTML=ic('eye');
-$('#eye').onclick=()=>{let v=$('#code').type==='password';$('#code').type=v?'text':'password';$('#eye').innerHTML=ic(v?'hide':'eye');$('#eye').setAttribute('aria-label',v?'Скрыть код':'Показать код')};
-const esc=v=>String(v??'').replace(/[<>"'&]/g,k=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[k]));
+$('.bloom').innerHTML=blossom;$$('[data-icon]').forEach(x=>x.innerHTML=ic(x.dataset.icon));const esc=v=>String(v??'').replace(/[<>"'&]/g,k=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[k]));
 const plain=s=>esc(s).replace(/\n/g,'<br>'),norm=x=>String(x??'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]+/g,' ').trim();
 const matches=(str,q)=>{let a=norm(str);return norm(q).split(/\s+/).every(w=>a.includes(w)||w.length>4&&!/\d/.test(w)&&a.includes(w.slice(0,-1)))};
 const unique=x=>[...new Set(x)],money=x=>Number(x).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₽';
@@ -323,7 +317,11 @@ const stream=async(x,pack=false)=>new Uint8Array(await new Response(new Blob([x]
 const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Novosibirsk'}),dmy=s=>s?s.split('-').reverse().join('.'):'Без срока';
 const empty=()=>({task:[],log:[],ticks:{}});let db,key,local=empty(),list,byId,rows,routes=[],idStore,delay,imported,view;
 let gates=new URLSearchParams(location.hash.slice(1)),incoming=gates.get('update'),initial=gates.get('page')||'home';
-if(incoming||gates.has('page'))history.replaceState(null,'',location.pathname+location.search);
+const accessToken=gates.get('open')||'';
+const validLink=token=>/^[a-f0-9]{32}$/.test(token);
+const urlPath=location.pathname+location.search;
+const personalPath=()=>urlPath+'#open='+accessToken;
+if(accessToken)$('#gate').classList.add('entering');
 gates=null;
 const snackbar=t=>{clearTimeout(delay);$('#snack').textContent=t;delay=setTimeout(()=>$('#snack').textContent='',3800)};
 async function seal(s){const iv=crypto.getRandomValues(new Uint8Array(12));let res=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode('updates-v1')},key,await stream(enc.encode(JSON.stringify(s)),true));return b64(new Uint8Array([...iv,...new Uint8Array(res)]))}
@@ -336,18 +334,22 @@ try{if(navigator.locks)await navigator.locks.request(idStore,commit);else await 
 async function localInit(){
 try{let data=localStorage.getItem(idStore);if(data)local=await unseal(data)}catch{snackbar('Сохранённые изменения недоступны на этом устройстве.')}
 if(incoming){try{let updates=await unseal(incoming);local=merge(local,updates);imported=updates;initial='tasks'}catch{snackbar('Ссылка неполная. Открыта исходная тетрадь.')}incoming=null}}
-$('#gateform').onsubmit=async e=>{
- e.preventDefault();const msg=$('#msg'),go=$('#go');msg.textContent='';go.disabled=true;
- if(!window.crypto?.subtle||!window.DecompressionStream){msg.textContent='Откройте страницу в новой версии Chrome, Edge или Safari.';go.disabled=false;return}
- go.textContent='Открываем…';
+function gateNotice(title,desc){
+ $('#gateTitle').textContent=title;$('#msg').textContent=desc;$('#gate').classList.remove('entering')
+}
+async function openNotebook(){
+ if(!accessToken)return;
+ if(!window.crypto?.subtle||!window.DecompressionStream){gateNotice('Обновите браузер','Откройте ссылку в новой версии Chrome, Edge или Safari.');return}
  try{
+ if(!validLink(accessToken))throw Error();
  const pack=bytes($('#cipher').textContent.trim());idStore='notebook-'+b64(pack.slice(0,10));
- const pass=await crypto.subtle.importKey('raw',enc.encode($('#code').value.toUpperCase().replace(/[\s-]/g,'')),{name:'PBKDF2'},false,['deriveKey']);
- key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:pack.slice(0,16),iterations:600000},pass,{name:'AES-GCM',length:256},false,['decrypt','encrypt']);
+ const wrap=bytes('NGGSAKy3M4eVsvgJkpGkpCzknvvABvrIjpkj_8-L1pgOcoTYi2GF0hud9BB6bE2T1tKlVQdi-HLP3ol0');
+ const entry=await crypto.subtle.importKey('raw',Uint8Array.from(accessToken.match(/../g),v=>parseInt(v,16)),{name:'AES-GCM'},false,['unwrapKey']);
+ key=await crypto.subtle.unwrapKey('raw',wrap.slice(12),entry,{name:'AES-GCM',iv:wrap.slice(0,12),additionalData:enc.encode('link-v2')},{name:'AES-GCM'},false,['decrypt','encrypt']);
  const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:pack.slice(16,28),additionalData:enc.encode('book-v1')},key,pack.slice(28));
  db=JSON.parse(dec.decode(await stream(data)));
- }catch{go.disabled=false;go.innerHTML='Открыть тетрадь '+ic('right');msg.textContent='Код не подошёл. Скопируйте его целиком и попробуйте ещё раз.';$('#code').select();return}
- $('#code').value='';await localInit();
+ }catch{gateNotice('Ссылка не подошла','Откройте исходное сообщение и нажмите на полную ссылку ещё раз.');return}
+ await localInit();
  sites[1]=db.intro;rows=db.tabs.map(x=>x.rows);
  list=rows[0].slice(5).map(([id,name,site,state,brief,,date,next,again,cat])=>{
  const index=Number(db.anchors[id][1].slice(1))-1,body=[];
@@ -360,11 +362,11 @@ $('#gateform').onsubmit=async e=>{
  $('#gate').hidden=true;$('#inside').hidden=false;
  try{if(localStorage.getItem('notebook-size')==='large')document.documentElement.classList.add('large')}catch{}
  $('footer').innerHTML=`<span>${db.title}. Материалы собраны ${db.snapshot}</span><button data-action="exit">${ic('lock')} Закрыть тетрадь</button>`;
- history.replaceState({idx:0},'',location.pathname+location.search);routes=[{page:initial,scroll:0}];paint(initial)
+ history.replaceState({idx:0},'',personalPath());routes=[{page:initial,scroll:0}];paint(initial)
 };
 
 const opt=(arr,v)=>arr.map(k=>`<option ${k===v?'selected':''} value="${esc(k)}">${esc(k)}</option>`).join('');
-const go=(page,text,cls='text-link',icon='')=>`<a href="#${esc(page)}" data-go="${esc(page)}" class="${cls}">${text}${icon?ic(icon):''}</a>`;
+const go=(page,text,cls='text-link',icon='')=>`<a href="#open=${accessToken}&amp;page=${esc(page)}" data-go="${esc(page)}" class="${cls}">${text}${icon?ic(icon):''}</a>`;
 const act=(action,title,cls='btn',icon='')=>`<button type="button" data-action="${esc(action)}" class="${cls}">${icon?ic(icon):''}${title}</button>`;
 const iconBtn=(action,title,icon)=>`<button type="button" data-action="${action}" title="${title}" aria-label="${title}" class="icon">${ic(icon)}</button>`;
 const fold=(label,content,open=false)=>`<details class="fold" ${open?'open':''}><summary>${label}</summary><div class="fill">${content}</div></details>`;
@@ -547,9 +549,9 @@ function decisionDialog(ref){
  let a=empty();a.log=[{...rec,id:rec.link,uid:taskId(),stamp:Date.now()}];if(await save(a)){modal.close();if(view===rec.link)paint(view);else navigate(rec.link);snackbar('Решение добавлено в журнал')}}
 }
 async function share(){
- let data=await seal(local),url=location.origin+location.pathname+'#update='+data,canLink=location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
- pop('Передать изменения',`<div class="flow"><p>В копии будут все ваши задачи, решения и отметки. Для открытия нужен тот же код доступа. Передайте его отдельно.</p>
- ${canLink&&url.length<7500?act('copy','Скопировать ссылку с записями','btn primary','share'):'<p>Передайте файл с записями вместе с адресом сайта или самой тетрадью.</p>'}
+ let data=await seal(local),url=location.origin+personalPath()+'&update='+data,canLink=location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
+ pop('Передать изменения',`<div class="flow"><p>В копии будут все ваши задачи, решения и отметки. Любой, у кого есть ссылка с записями, сможет прочитать всю тетрадь. Отправляйте её только доверенному человеку.</p>
+ ${canLink&&url.length<7500?act('copy','Скопировать ссылку с записями','btn primary','share'):'<p>Скачайте файл с записями. Получатель сможет загрузить его в тетрадь, открытую по личной ссылке.</p>'}
  <div id="copyStatus" role="status"></div>
  <p class="small">Копия содержит записи на момент отправки. После новых изменений отправьте её ещё раз. Автоматической синхронизации нет.</p>
  <hr style="border:0;border-top:1px solid var(--line)"><h3>Копия записей в файле</h3>
@@ -563,7 +565,7 @@ async function share(){
 function navigate(page){
  if(view===page){scrollTo(0,0);return}
  let at=history.state?.idx||0;routes[at]={page:view,scroll:scrollY,open:$$('main details').map((x,i)=>x.open?i:null).filter(x=>x!=null)};
- routes.splice(at+1);routes.push({page,scroll:0});history.pushState({idx:at+1},'',location.pathname+location.search);paint(page);scrollTo(0,0);$('#main').focus({preventScroll:true})
+ routes.splice(at+1);routes.push({page,scroll:0});history.pushState({idx:at+1},'',personalPath());paint(page);scrollTo(0,0);$('#main').focus({preventScroll:true})
 }
 history.scrollRestoration='manual';
 window.onpopstate=e=>{if(db){let r=routes[e.state?.idx]||{page:'home',scroll:0};paint(r.page);if(r.open)$$('main details').forEach((el,i)=>el.open=r.open.includes(i));scrollTo(0,r.scroll)}};
@@ -582,7 +584,7 @@ document.addEventListener('click',async e=>{
  case 'close':modal.close();break;
  case 'back':if(history.state?.idx>0)history.back();else navigate('home');break;
  case 'font':document.documentElement.classList.toggle('large');try{localStorage.setItem('notebook-size',document.documentElement.classList.contains('large')?'large':'normal')}catch{}head();break;
- case 'exit':location.reload();break;
+ case 'exit':history.replaceState(null,'',urlPath);location.reload();break;
  case 'new':taskDialog(arg);break;
  case 'edit':taskDialog('',tasks().find(x=>x.id===arg));break;
  case 'finish':{let x=tasks().find(y=>y.id===arg);await addTask({...x,status:states.slice(3).includes(x.status)?states[1]:states[3]});break}
@@ -605,6 +607,10 @@ document.addEventListener('change',async e=>{
  if(x.dataset.tick!=null){let a=empty();a.ticks[x.dataset.tick]={checked:x.checked,stamp:Date.now()};if(!await save(a))x.checked=!x.checked;
  let sum=$$('input[data-tick]:checked').length;if($('#totalTicks')){$('#totalTicks').textContent=sum+' из 3';$('.barline i').style.width=sum/3*100+'%'}}
 });
+
+$('.skip').onclick=e=>{e.preventDefault();$('#main').focus()};
+window.addEventListener('hashchange',()=>{if((new URLSearchParams(location.hash.slice(1))).get('open')!==accessToken||location.hash.includes('&update='))location.reload()});
+openNotebook().catch(()=>{gateNotice('Не удалось открыть тетрадь','Обновите страницу или откройте ссылку в другом браузере.');$('#gate').hidden=false;$('#inside').hidden=true});
 
 </script>
 </body></html>
